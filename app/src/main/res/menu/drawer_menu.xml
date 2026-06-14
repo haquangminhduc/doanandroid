@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_students"
+        android:title="Quản lý Học sinh" />
+    <item
+        android:id="@+id/nav_classes"
+        android:title="Quản lý Lớp học" />
+    <item
+        android:id="@+id/nav_grades"
+        android:title="Quản lý Điểm số" />
+    <item
+        android:id="@+id/nav_attendance"
+        android:title="Quản lý Điểm danh" />
+    <item
+        android:id="@+id/nav_violations"
+        android:title="Quản lý Vi phạm &amp; Khen thưởng" />
+    <item
+        android:id="@+id/nav_teachers"
+        android:title="Quản lý Giáo viên" />
+    <item
+        android:id="@+id/nav_reports"
+        android:title="Thống kê &amp; Báo cáo" />
+    <item
+        android:id="@+id/nav_logout"
+        android:title="Đăng Xuất"/>
+</menu>
