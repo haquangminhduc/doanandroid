@@ -26,6 +26,7 @@
                 app:titleTextColor="@color/primary" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/inputContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="16dp"
@@ -40,12 +41,37 @@
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/tvAddViolationTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Thêm mới"
+                        android:textStyle="bold"
+                        android:textColor="@color/primary"
+                        android:layout_marginBottom="8dp"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Chọn lớp học:"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="14sp"
+                        android:layout_marginBottom="4dp"/>
+
+                    <Spinner
+                        android:id="@+id/spViolationClasses"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="@drawable/search_bg"
+                        android:backgroundTint="#F5F5F5"
+                        android:layout_marginBottom="12dp"/>
+
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Chọn học sinh:"
                         android:textColor="@color/on_surface_variant"
                         android:textSize="14sp"
-                        android:layout_marginBottom="8dp"/>
+                        android:layout_marginBottom="4dp"/>
 
                     <Spinner
                         android:id="@+id/spStudents"
@@ -60,7 +86,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
-                        android:hint="Nội dung vi phạm/khen thưởng">
+                        android:hint="Nội dung">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etContent"
@@ -120,6 +146,7 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:fitsSystemWindows="true"
+        app:headerLayout="@layout/nav_header_main"
         app:menu="@menu/drawer_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

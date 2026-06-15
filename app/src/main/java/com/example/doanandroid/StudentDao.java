@@ -1,6 +1,5 @@
 package com.example.doanandroid;
 
-import android.database.Cursor;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -36,6 +35,12 @@ public interface StudentDao {
     @Query("SELECT s.id, s.ma_sv, s.ho_ten, c.ten_lop " +
             "FROM students s " +
             "LEFT JOIN classes c ON s.classId = c.id " +
+            "WHERE s.ma_sv = :maSV LIMIT 1")
+    StudentWithClass getStudentWithClassByMaSV(String maSV);
+
+    @Query("SELECT s.id, s.ma_sv, s.ho_ten, c.ten_lop " +
+            "FROM students s " +
+            "LEFT JOIN classes c ON s.classId = c.id " +
             "WHERE s.classId = :cId")
     List<StudentWithClass> getStudentsByClassWithClass(int cId);
 
@@ -44,4 +49,7 @@ public interface StudentDao {
 
     @Query("SELECT * FROM students WHERE id = :sId LIMIT 1")
     HocSinh getStudentById(int sId);
+
+    @Query("SELECT * FROM students WHERE ma_sv = :maSV LIMIT 1")
+    HocSinh getStudentByMaSV(String maSV);
 }

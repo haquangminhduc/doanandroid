@@ -7,7 +7,7 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {LopHoc.class, HocSinh.class, User.class, MonHoc.class, BangDiem.class, GiaoVien.class, DiemDanh.class, ViPham.class}, version = 15)
+@Database(entities = {LopHoc.class, HocSinh.class, User.class, MonHoc.class, BangDiem.class, GiaoVien.class, DiemDanh.class, ViPham.class}, version = 16, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract StudentDao studentDao();

@@ -1,10 +1,5 @@
 <resources>
-    <string name="app_name">doanandroid</string>
-    <string name="navigation_drawer_open">Mở menu</string>
-    <string name="navigation_drawer_close">Đóng menu</string>
-    <string-array name="semesters">
-        <item>Học kỳ 1</item>
-        <item>Học kỳ 2</item>
-        <item>Học kỳ hè</item>
-    </string-array>
+    <string name="app_name">Doanandroid</string>
+    <string name="navigation_drawer_open">Mở menu điều hướng</string>
+    <string name="navigation_drawer_close">Đóng menu điều hướng</string>
 </resources>

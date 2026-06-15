@@ -42,7 +42,6 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
 
-        // Lấy thông tin vai trò và tên từ Intent
         userRole = getIntent().getStringExtra("USER_ROLE");
         userName = getIntent().getStringExtra("USER_NAME");
 
@@ -53,12 +52,14 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
 
-        // Hiển thị tên và vai trò trên Header của Menu
-        View headerView = navigationView.getHeaderView(0);
-        TextView tvUserNav = headerView.findViewById(R.id.tvUserNav);
-        TextView tvRoleNav = headerView.findViewById(R.id.tvRoleNav);
-        if (tvUserNav != null) tvUserNav.setText(userName != null ? userName : "User");
-        if (tvRoleNav != null) tvRoleNav.setText("Quyền: " + (userRole != null ? userRole : "Guest"));
+        // Kiểm tra Header an toàn
+        if (navigationView.getHeaderCount() > 0) {
+            View headerView = navigationView.getHeaderView(0);
+            TextView tvUserNav = headerView.findViewById(R.id.tvUserNav);
+            TextView tvRoleNav = headerView.findViewById(R.id.tvRoleNav);
+            if (tvUserNav != null) tvUserNav.setText(userName != null ? userName : "");
+            if (tvRoleNav != null) tvRoleNav.setText("Quyền: " + (userRole != null ? userRole : ""));
+        }
 
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar,
                 R.string.navigation_drawer_open, R.string.navigation_drawer_close);
@@ -75,14 +76,18 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         searchEditText = findViewById(R.id.searchEditText);
         btnAddStudent = findViewById(R.id.btnAddStudent);
 
-        // Phân quyền nút thêm học sinh
+        // Phân quyền FAB: Chỉ Quản lý mới được thêm học sinh
         if (btnAddStudent != null) {
-            if ("student".equalsIgnoreCase(userRole)) {
-                btnAddStudent.setVisibility(View.GONE);
-            } else {
+            if ("Quản lý".equalsIgnoreCase(userRole)) {
+                btnAddStudent.setVisibility(View.VISIBLE);
                 btnAddStudent.setOnClickListener(v -> {
-                    startActivity(new Intent(HomeActivity.this, AddStudentActivity.class));
+                    Intent intent = new Intent(this, AddStudentActivity.class);
+                    intent.putExtra("USER_ROLE", userRole);
+                    intent.putExtra("USER_NAME", userName);
+                    startActivity(intent);
                 });
+            } else {
+                btnAddStudent.setVisibility(View.GONE);
             }
         }
 
@@ -90,6 +95,7 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
             Intent intent = new Intent(HomeActivity.this, StudentDetailActivity.class);
             intent.putExtra("STUDENT_ID", student.id);
             intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
         });
 
@@ -102,20 +108,21 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         Menu menu = navigationView.getMenu();
         if (userRole == null) return;
 
-        if (userRole.equalsIgnoreCase("student")) {
-            // Học sinh: Ẩn quản lý lớp, giáo viên, điểm danh
+        if ("Học sinh".equalsIgnoreCase(userRole)) {
+            // Học sinh chỉ xem được mục Học sinh (của mình) và Điểm (của mình)
             menu.findItem(R.id.nav_classes).setVisible(false);
             menu.findItem(R.id.nav_teachers).setVisible(false);
             menu.findItem(R.id.nav_attendance).setVisible(false);
+            menu.findItem(R.id.nav_reports).setVisible(false);
             if (searchEditText != null) searchEditText.setVisibility(View.GONE);
-        } else if (userRole.equalsIgnoreCase("teacher")) {
-            // Giáo viên: Ẩn quản lý giáo viên
+        } else if ("Giáo viên".equalsIgnoreCase(userRole)) {
+            // Giáo viên không được xem danh sách giáo viên khác (tùy chọn)
             menu.findItem(R.id.nav_teachers).setVisible(false);
         }
     }
 
     private void setupSearch() {
-        if (searchEditText != null && !"student".equalsIgnoreCase(userRole)) {
+        if (searchEditText != null && !"Học sinh".equalsIgnoreCase(userRole)) {
             searchEditText.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -132,26 +139,32 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
+        Intent intent = null;
 
         if (id == R.id.nav_students) {
             // Đã ở Home
         } else if (id == R.id.nav_classes) {
-            startActivity(new Intent(this, ClassListActivity.class));
+            intent = new Intent(this, ClassListActivity.class);
         } else if (id == R.id.nav_grades) {
-            startActivity(new Intent(this, GradeActivity.class));
+            intent = new Intent(this, GradeActivity.class);
         } else if (id == R.id.nav_attendance) {
-            startActivity(new Intent(this, AttendanceActivity.class));
+            intent = new Intent(this, AttendanceActivity.class);
         } else if (id == R.id.nav_violations) {
-            startActivity(new Intent(this, ViolationListActivity.class));
+            intent = new Intent(this, ViolationListActivity.class);
         } else if (id == R.id.nav_teachers) {
-            startActivity(new Intent(this, TeacherListActivity.class));
+            intent = new Intent(this, TeacherListActivity.class);
         } else if (id == R.id.nav_reports) {
-            startActivity(new Intent(this, ReportActivity.class));
+            intent = new Intent(this, ReportActivity.class);
         } else if (id == R.id.nav_logout) {
-            Intent intent = new Intent(HomeActivity.this, MainActivity.class);
+            intent = new Intent(this, MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        }
+
+        if (intent != null) {
+            intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
-            finish();
+            if (id != R.id.nav_logout) finish();
         }
 
         drawerLayout.closeDrawer(GravityCompat.START);
@@ -160,22 +173,24 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
 
     private void displayStudents(String query) {
         new Thread(() -> {
-            List<StudentWithClass> students;
-            if ("student".equalsIgnoreCase(userRole)) {
-                // Nếu là học sinh, chỉ lấy thông tin của chính mình (lọc theo userName)
-                students = db.studentDao().searchStudentsWithClass(userName);
+            List<StudentWithClass> students = new ArrayList<>();
+            if ("Học sinh".equalsIgnoreCase(userRole)) {
+                // Học sinh chỉ thấy chính mình
+                StudentWithClass me = db.studentDao().getStudentWithClassByMaSV(userName);
+                if (me != null) students.add(me);
             } else {
                 students = query.isEmpty() ? 
                     db.studentDao().getAllStudentsWithClass() : db.studentDao().searchStudentsWithClass(query);
             }
-            runOnUiThread(() -> adapter.setStudents(students));
+            final List<StudentWithClass> finalStudents = students;
+            runOnUiThread(() -> adapter.setStudents(finalStudents));
         }).start();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        displayStudents(searchEditText != null && !"student".equalsIgnoreCase(userRole) ? searchEditText.getText().toString().trim() : "");
+        displayStudents(searchEditText != null && !"Học sinh".equalsIgnoreCase(userRole) ? searchEditText.getText().toString().trim() : "");
     }
 
     @Override

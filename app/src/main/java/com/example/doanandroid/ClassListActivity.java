@@ -3,10 +3,13 @@ package com.example.doanandroid;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -26,11 +29,16 @@ public class ClassListActivity extends AppCompatActivity implements NavigationVi
     private EditText etClassName;
     private Button btnAddClass;
     private DrawerLayout drawerLayout;
+    private String userRole;
+    private String userName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_class_list);
+
+        userRole = getIntent().getStringExtra("USER_ROLE");
+        userName = getIntent().getStringExtra("USER_NAME");
 
         db = AppDatabase.getInstance(this);
         lvClasses = findViewById(R.id.lvClasses);
@@ -44,36 +52,60 @@ public class ClassListActivity extends AppCompatActivity implements NavigationVi
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
 
+        // Kiểm tra an toàn trước khi lấy HeaderView
+        if (navigationView.getHeaderCount() > 0) {
+            View headerView = navigationView.getHeaderView(0);
+            TextView tvUserNav = headerView.findViewById(R.id.tvUserNav);
+            TextView tvRoleNav = headerView.findViewById(R.id.tvRoleNav);
+            if (tvUserNav != null) tvUserNav.setText(userName != null ? userName : "");
+            if (tvRoleNav != null) tvRoleNav.setText("Quyền: " + (userRole != null ? userRole : ""));
+        }
+
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar,
                 R.string.navigation_drawer_open, R.string.navigation_drawer_close);
         drawerLayout.addDrawerListener(toggle);
         toggle.syncState();
 
+        setupMenuByRole(navigationView);
         loadClasses();
 
         btnAddClass.setOnClickListener(v -> {
+            if ("Giáo viên".equalsIgnoreCase(userRole)) {
+                Toast.makeText(this, "Chỉ Quản lý mới có quyền thêm lớp!", Toast.LENGTH_SHORT).show();
+                return;
+            }
             String name = etClassName.getText().toString().trim();
             if (!name.isEmpty()) {
-                LopHoc lopHoc = new LopHoc();
-                lopHoc.ten_lop = name;
-                long result = db.classDao().insertClass(lopHoc);
-                if (result != -1) {
-                    Toast.makeText(this, "Thêm lớp thành công", Toast.LENGTH_SHORT).show();
-                    etClassName.setText("");
-                    loadClasses();
-                } else {
-                    Toast.makeText(this, "Thêm lớp thất bại", Toast.LENGTH_SHORT).show();
-                }
-            } else {
-                Toast.makeText(this, "Vui lòng nhập tên lớp", Toast.LENGTH_SHORT).show();
+                new Thread(() -> {
+                    LopHoc lopHoc = new LopHoc();
+                    lopHoc.ten_lop = name;
+                    long result = db.classDao().insertClass(lopHoc);
+                    runOnUiThread(() -> {
+                        if (result != -1) {
+                            Toast.makeText(this, "Thêm lớp thành công", Toast.LENGTH_SHORT).show();
+                            etClassName.setText("");
+                            loadClasses();
+                        }
+                    });
+                }).start();
             }
         });
 
         lvClasses.setOnItemClickListener((parent, view, position, id) -> {
             Intent intent = new Intent(this, StudentsByClassActivity.class);
             intent.putExtra("CLASS_ID", (int) id);
+            intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
         });
+    }
+
+    private void setupMenuByRole(NavigationView navigationView) {
+        Menu menu = navigationView.getMenu();
+        if ("Giáo viên".equalsIgnoreCase(userRole)) {
+            MenuItem teacherItem = menu.findItem(R.id.nav_teachers);
+            if (teacherItem != null) teacherItem.setVisible(false);
+        }
     }
 
     private void loadClasses() {
@@ -96,32 +128,30 @@ public class ClassListActivity extends AppCompatActivity implements NavigationVi
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
+        Intent intent = null;
 
         if (id == R.id.nav_students) {
-            startActivity(new Intent(this, HomeActivity.class));
-            finish();
-        } else if (id == R.id.nav_classes) {
-            // Đã ở đây
+            intent = new Intent(this, HomeActivity.class);
         } else if (id == R.id.nav_grades) {
-            startActivity(new Intent(this, GradeActivity.class));
-            finish();
+            intent = new Intent(this, GradeActivity.class);
         } else if (id == R.id.nav_attendance) {
-            startActivity(new Intent(this, AttendanceActivity.class));
-            finish();
+            intent = new Intent(this, AttendanceActivity.class);
         } else if (id == R.id.nav_violations) {
-            startActivity(new Intent(this, ViolationListActivity.class));
-            finish();
+            intent = new Intent(this, ViolationListActivity.class);
         } else if (id == R.id.nav_teachers) {
-            startActivity(new Intent(this, TeacherListActivity.class));
-            finish();
+            intent = new Intent(this, TeacherListActivity.class);
         } else if (id == R.id.nav_reports) {
-            startActivity(new Intent(this, ReportActivity.class));
-            finish();
+            intent = new Intent(this, ReportActivity.class);
         } else if (id == R.id.nav_logout) {
-            Intent intent = new Intent(this, MainActivity.class);
+            intent = new Intent(this, MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        }
+
+        if (intent != null) {
+            intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
-            finish();
+            if (id != R.id.nav_logout) finish();
         }
 
         drawerLayout.closeDrawer(GravityCompat.START);

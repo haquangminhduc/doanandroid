@@ -10,7 +10,10 @@ import androidx.room.PrimaryKey;
                 @ForeignKey(entity = HocSinh.class, parentColumns = "id", childColumns = "hocSinhId", onDelete = ForeignKey.CASCADE),
                 @ForeignKey(entity = MonHoc.class, parentColumns = "id", childColumns = "monHocId", onDelete = ForeignKey.CASCADE)
         },
-        indices = {@Index(value = {"hocSinhId", "monHocId", "hocKy", "namHoc"}, unique = true)}) 
+        indices = {
+                @Index(value = {"hocSinhId", "monHocId", "hocKy", "namHoc"}, unique = true),
+                @Index("monHocId")
+        }) 
 public class BangDiem {
     @PrimaryKey(autoGenerate = true)
     public int id;

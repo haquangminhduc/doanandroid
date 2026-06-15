@@ -22,6 +22,9 @@ public interface ViolationDao {
     @Query("SELECT v.id AS _id, s.ho_ten, v.ngay, v.noi_dung, v.hinh_thuc FROM violations v JOIN students s ON v.studentId = s.id")
     Cursor getAllViolationsCursor();
 
+    @Query("SELECT v.id AS _id, s.ho_ten, v.ngay, v.noi_dung, v.hinh_thuc FROM violations v JOIN students s ON v.studentId = s.id WHERE s.ma_sv = :maSV")
+    Cursor getViolationsByMaSVCursor(String maSV);
+
     @Query("SELECT * FROM violations WHERE studentId = :studentId")
     List<ViPham> getViolationsByStudent(int studentId);
 }

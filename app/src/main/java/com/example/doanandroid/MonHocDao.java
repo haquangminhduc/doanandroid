@@ -11,6 +11,6 @@ public interface MonHocDao {
     @Insert
     void insertMonHoc(MonHoc monHoc);
 
-    @Query("SELECT * FROM subjects")
+    @Query("SELECT * FROM monHoc")
     List<MonHoc> getAllMonHoc();
 }

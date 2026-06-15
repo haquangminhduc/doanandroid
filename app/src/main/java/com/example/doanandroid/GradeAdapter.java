@@ -13,6 +13,15 @@ import java.util.Locale;
 public class GradeAdapter extends RecyclerView.Adapter<GradeAdapter.GradeViewHolder> {
 
     private List<StudentWithGPA> studentList = new ArrayList<>();
+    private OnItemClickListener listener;
+
+    public interface OnItemClickListener {
+        void onItemClick(StudentWithGPA student);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
 
     public static class StudentWithGPA {
         public int id;
@@ -46,6 +55,10 @@ public class GradeAdapter extends RecyclerView.Adapter<GradeAdapter.GradeViewHol
             holder.tvGPA.setText("N/A");
             holder.tvGPA.setTextColor(0xFF757575);
         }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) listener.onItemClick(student);
+        });
     }
 
     @Override

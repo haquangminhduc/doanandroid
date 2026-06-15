@@ -3,7 +3,7 @@ package com.example.doanandroid;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "subjects")
+@Entity(tableName = "monHoc")
 public class MonHoc {
     @PrimaryKey(autoGenerate = true)
     public int id;

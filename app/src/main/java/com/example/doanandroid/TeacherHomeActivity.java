@@ -29,32 +29,45 @@ public class TeacherHomeActivity extends AppCompatActivity {
         MaterialCardView cardTeacherAttendance = findViewById(R.id.cardTeacherAttendance);
         MaterialCardView cardTeacherGrades = findViewById(R.id.cardTeacherGrades);
         MaterialCardView cardTeacherViolations = findViewById(R.id.cardTeacherViolations);
+        MaterialCardView cardTeacherReports = findViewById(R.id.cardTeacherReports); // Card mới
         MaterialCardView cardTeacherLogout = findViewById(R.id.cardTeacherLogout);
 
         cardTeacherClasses.setOnClickListener(v -> {
             Intent intent = new Intent(this, ClassListActivity.class);
             intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
         });
 
         cardTeacherAttendance.setOnClickListener(v -> {
             Intent intent = new Intent(this, AttendanceActivity.class);
             intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
         });
 
         cardTeacherGrades.setOnClickListener(v -> {
-            // Có thể chuyển đến màn hình chọn lớp để nhập điểm
             Intent intent = new Intent(this, GradeActivity.class);
             intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
         });
 
         cardTeacherViolations.setOnClickListener(v -> {
             Intent intent = new Intent(this, ViolationListActivity.class);
             intent.putExtra("USER_ROLE", userRole);
+            intent.putExtra("USER_NAME", userName);
             startActivity(intent);
         });
+
+        if (cardTeacherReports != null) {
+            cardTeacherReports.setOnClickListener(v -> {
+                Intent intent = new Intent(this, ReportActivity.class);
+                intent.putExtra("USER_ROLE", userRole);
+                intent.putExtra("USER_NAME", userName);
+                startActivity(intent);
+            });
+        }
 
         cardTeacherLogout.setOnClickListener(v -> {
             finish();

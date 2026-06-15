@@ -12,6 +12,8 @@ public class StudentHomeActivity extends AppCompatActivity {
     private String userName;
     private String userRole;
     private AppDatabase db;
+    private int myStudentId = -1;
+    private SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,19 +23,25 @@ public class StudentHomeActivity extends AppCompatActivity {
         userName = getIntent().getStringExtra("USER_NAME");
         userRole = getIntent().getStringExtra("USER_ROLE");
         db = AppDatabase.getInstance(this);
+        sessionManager = new SessionManager(this);
 
         TextView tvName = findViewById(R.id.tvStudentNameHome);
         TextView tvClass = findViewById(R.id.tvStudentClassHome);
-        
-        tvName.setText(userName);
-        
-        // Lấy thông tin lớp của học sinh từ DB
+
+        if (tvName != null) {
+            tvName.setText("Xin chào, " + userName);
+        }
+
+        // Lấy thông tin chi tiết của học sinh từ database
         new Thread(() -> {
-            HocSinh hs = db.studentDao().getStudentById(1); // Giả định hoặc tìm theo tên
-            // Trong thực tế nên tìm theo mã HS liên kết với User
-            runOnUiThread(() -> {
-                // tvClass.setText("Mã số: " + hs.ma_sv);
-            });
+            StudentWithClass me = db.studentDao().getStudentWithClassByMaSV(userName);
+            if (me != null) {
+                myStudentId = me.id;
+                runOnUiThread(() -> {
+                    if (tvName != null) tvName.setText("Xin chào: " + me.ho_ten);
+                    if (tvClass != null) tvClass.setText("Lớp: " + me.ten_lop);
+                });
+            }
         }).start();
 
         MaterialCardView cardGrades = findViewById(R.id.cardGrades);
@@ -50,8 +58,7 @@ public class StudentHomeActivity extends AppCompatActivity {
         });
 
         cardAttendance.setOnClickListener(v -> {
-            // Chuyển đến màn hình xem điểm danh cá nhân
-            Toast.makeText(this, "Tính năng đang phát triển", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Tính năng xem lịch sử điểm danh đang được cập nhật", Toast.LENGTH_SHORT).show();
         });
 
         cardViolations.setOnClickListener(v -> {
@@ -62,13 +69,23 @@ public class StudentHomeActivity extends AppCompatActivity {
         });
 
         cardInfo.setOnClickListener(v -> {
-            // Chuyển đến StudentDetailActivity nhưng với chế độ xem
-            // Cần ID học sinh thực tế
+            if (myStudentId != -1) {
+                Intent intent = new Intent(this, StudentDetailActivity.class);
+                intent.putExtra("STUDENT_ID", myStudentId);
+                intent.putExtra("USER_ROLE", userRole);
+                intent.putExtra("USER_NAME", userName);
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Đang tải dữ liệu, vui lòng thử lại sau!", Toast.LENGTH_SHORT).show();
+            }
         });
 
         cardLogout.setOnClickListener(v -> {
+            sessionManager.logout();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
             finish();
-            startActivity(new Intent(this, MainActivity.class));
         });
     }
 }
